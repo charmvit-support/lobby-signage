@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>로비 사이니지 관리자</title>
+<style>
+:root{--navy:#16294f;--blue:#1f3a6e;--line:#d8deea;--soft:#f4f6fb;--text:#1d2433;--mute:#55607a;--red:#b3261e}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--soft);color:var(--text);font:16px/1.55 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+h1{font-size:19px;margin:0}h2{font-size:20px;margin:0 0 4px;color:var(--blue)}
+p{margin:0}.help{color:var(--mute);font-size:14px;margin-bottom:16px}
+a{color:var(--blue)}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid #b9c3d6;border-radius:6px;background:#fff}
+input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--blue)}
+:focus-visible{outline:3px solid #8fb3f0;outline-offset:1px}
+button{min-height:40px;padding:7px 14px;border:1px solid #b9c3d6;border-radius:6px;background:#fff;cursor:pointer;white-space:nowrap}
+button:hover{background:#eaf0fb}button:disabled{opacity:.45;cursor:default}
+.main{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}.main:hover{background:#2b4d8f}
+.del{color:var(--red)}
+label.f{display:block;font-size:14px;color:var(--mute)}label.f>*{margin-top:3px;color:var(--text);font-size:16px}
+label.c{display:inline-flex;align-items:center;gap:8px;font-size:15px}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:12px 24px;background:var(--navy);color:#fff}
+header .sp{flex:1}header button:not(.pub){background:transparent;color:#fff;border-color:#5d73a3}header button:not(.pub):hover{background:#27407a}
+.pub{background:#fff;color:var(--navy);font-weight:700;border-color:#fff}
+#state{font-size:14px;color:#c7d3ea}
+#bar{height:4px;background:#8fb3f0;width:0;position:fixed;top:0;left:0;z-index:9;transition:width .2s}
+#msg{margin:16px 24px 0;padding:12px 16px;border-radius:6px;background:#e4ecfb;color:var(--blue);white-space:pre-line}
+#msg.bad{background:#fbe9e7;color:var(--red)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;padding:20px 24px 60px;max-width:1320px;margin:auto}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:22px;margin-bottom:18px}
+aside{position:sticky;top:84px;align-self:start}
+iframe{width:100%;aspect-ratio:9/16;border:1px solid var(--line);border-radius:4px;background:#000;display:block}
+.item{border-top:1px solid var(--line);padding:16px 0;display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px}
+.thumb{width:120px;height:90px;border-radius:4px;background:var(--navy);color:#fff;object-fit:cover;display:grid;place-items:center;font-size:14px}
+.off{opacity:.55}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;margin-top:10px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.btns button{min-height:36px;padding:5px 11px;font-size:14px}
+.notice{border-top:1px solid var(--line);padding:14px 0}
+.floor{display:grid;grid-template-columns:70px 2fr 1.4fr 1fr 62px;gap:8px;margin-bottom:8px}
+.fh{font-size:13px;color:var(--mute);margin-bottom:4px}
+#login{max-width:620px;margin:48px auto;padding:0 20px}
+#login ol{padding-left:20px;margin:10px 0 0}#login li{margin-bottom:7px}
+#login form{display:grid;gap:14px;margin:18px 0}
+@media(max-width:960px){.cols{grid-template-columns:1fr}aside{position:static;max-width:340px}header{flex-wrap:wrap;padding:12px 16px}.cols{padding:16px}}
+@media(max-width:620px){.item{grid-template-columns:1fr}.floor{grid-template-columns:70px 1fr;border-top:1px solid var(--line);padding-top:10px}.fh{display:none}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+
+<div id="login" hidden>
+  <section>
+    <h2>로비 사이니지 관리자</h2>
+    <p class="help">GitHub에서 발급한 관리자 키로 로그인합니다.</p>
+    <form id="lf">
+      <label class="f">관리자 키<input id="key" type="password" autocomplete="current-password" placeholder="github_pat_..." required></label>
+      <label class="c"><input id="keep" type="checkbox" checked>이 PC에서 로그인 유지 (공용 PC에서는 해제)</label>
+      <button class="main">로그인</button>
+    </form>
+    <p id="lerr" role="alert" style="color:var(--red)"></p>
+    <details><summary>관리자 키가 없을 때 (처음 한 번)</summary>
+      <ol>
+        <li>사이니지를 올린 GitHub 계정으로 로그인한 뒤 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">키 발급 페이지</a>를 엽니다.</li>
+        <li>Token name에 "로비 사이니지"를 입력하고 Expiration(만료일)을 정합니다.</li>
+        <li>Repository access에서 <b>Only select repositories</b>를 고르고 <b class="repo"></b>만 선택합니다.</li>
+        <li>Permissions의 Repository permissions에서 <b>Contents</b>를 <b>Read and write</b>로 바꿉니다.</li>
+        <li>Generate token을 누르고, 나온 키를 복사해 위에 붙여넣습니다.</li>
+      </ol>
+      <p class="help" style="margin-top:10px">키는 비밀번호와 같으니 다른 사람에게 보내지 마세요. 만료되면 같은 방법으로 다시 발급합니다.</p>
+    </details>
+  </section>
+</div>
+
+<div id="app" hidden>
+  <header><h1>로비 사이니지 관리자</h1><span id="state" role="status"></span><span class="sp"></span>
+    <button id="out">로그아웃</button><button id="pub" class="pub" disabled>로비 화면에 게시</button></header>
+  <div id="msg" role="status" hidden></div>
+  <div class="cols">
+    <main>
+      <section>
+        <h2>영상·이미지</h2>
+        <p class="help">위에서부터 차례로 반복 재생합니다. MP4·WebM 영상, JPG·PNG 이미지, 파일당 40MB까지. 영상은 소리 없이 재생됩니다.</p>
+        <div id="list"></div>
+        <div class="btns"><button id="add" class="main">영상·이미지 추가</button><button id="addw">환영 화면 추가</button></div>
+        <input id="file" type="file" accept="video/mp4,video/webm,image/jpeg,image/png,image/webp" multiple hidden>
+      </section>
+      <section>
+        <h2>하단 공지</h2>
+        <p class="help">남색 띠에 흘러가는 문구입니다. 종료일을 넣으면 그날까지만 나오고 자동으로 내려갑니다.</p>
+        <div id="notices"></div>
+        <div class="btns"><button id="addn">공지 추가</button></div>
+      </section>
+      <section>
+        <h2>층별 안내</h2>
+        <p class="help">작은 글씨 칸에는 부서명을, 추가 칸에는 그 뒤에 이어 붙일 회사명을 넣습니다.</p>
+        <div class="floor fh"><span>층</span><span>회사명</span><span>작은 글씨</span><span>추가</span><span></span></div>
+        <div id="floors"></div>
+        <div class="btns"><button id="addf">층 추가</button></div>
+      </section>
+      <section>
+        <h2>기본 문구·화면</h2>
+        <div class="grid" style="grid-template-columns:1fr" id="basic"></div>
+      </section>
+    </main>
+    <aside><iframe id="pv" title="로비 화면 미리보기" src="index.html?preview=1"></iframe>
+      <p class="help" style="margin:8px 0 0">미리보기입니다. 게시를 눌러야 로비 화면이 바뀝니다.</p></aside>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var MAX=40*1024*1024, KEY="lobby-admin-key";
+var m=/^([^.]+)\.github\.io$/.exec(location.hostname);
+var OWNER=m?m[1]:"gskylook20-netizen", REPO=m&&location.pathname.split("/")[1]||"lobby-signage";
+var API="https://api.github.com/repos/"+OWNER+"/"+REPO;
+var $=function(id){return document.getElementById(id);};
+var token="", branch="main", data=null, baseSha=null, dirty=false, busy=false, files={}, ready=false, loadedSrc=[];
+document.querySelector(".repo").textContent=REPO;
+
+function el(tag,props,kids){var e=document.createElement(tag);Object.keys(props||{}).forEach(function(k){if(k==="class")e.className=props[k];else if(k in e)e[k]=props[k];else e.setAttribute(k,props[k]);});(kids||[]).forEach(function(c){e.append(c);});return e;}
+function say(text,bad){$("msg").hidden=!text;$("msg").textContent=text||"";$("msg").className=bad?"bad":"";if(bad)scrollTo({top:0});}
+
+/* ---------- GitHub ---------- */
+function call(method,path,body,progress){
+  return new Promise(function(ok,no){
+    var x=new XMLHttpRequest(); x.open(method,API+path);
+    x.setRequestHeader("Authorization","Bearer "+token);
+    x.setRequestHeader("Accept","application/vnd.github+json");
+    if(progress)x.upload.onprogress=function(e){if(e.lengthComputable)progress(e.loaded/e.total);};
+    x.onload=function(){var j=null;try{j=JSON.parse(x.responseText);}catch(e){}
+      if(x.status>=200&&x.status<300)ok(j);else{var er=Error(j&&j.message||"HTTP "+x.status);er.status=x.status;no(er);}};
+    x.onerror=function(){no(Error("network"));};
+    x.send(body?JSON.stringify(body):null);
+  });
+}
+function why(e){
+  if(e.status===401)return "관리자 키가 맞지 않거나 만료됐습니다. 새 키를 발급해 다시 로그인해 주세요.";
+  if(e.status===403||e.status===404)return "이 키로는 저장할 수 없습니다. 저장소 "+REPO+"를 선택했는지, Contents 권한이 Read and write인지 확인해 주세요.";
+  if(e.status===409||(e.status===422&&/fast.?forward/i.test(e.message)))return "그 사이 다른 곳에서 내용이 바뀌었습니다. 잠시 후 다시 게시해 주세요.";
+  if(e.message==="network")return "GitHub에 연결할 수 없습니다. 인터넷 연결이나 회사 보안망 차단 여부를 확인해 주세요.";
+  return "처리하지 못했습니다. ("+e.message+")";
+}
+function b64text(s){return new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,"")),function(c){return c.charCodeAt(0);}));}
+function fileB64(f){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result.slice(r.result.indexOf(",")+1));};r.onerror=no;r.readAsDataURL(f);});}
+
+async function login(k){
+  token=k;
+  var repo=await call("GET","");
+  branch=repo.default_branch;
+  /* 쓰기 권한 확인: 어디에도 연결되지 않는 빈 조각이라 화면에는 영향이 없음 */
+  await call("POST","/git/blobs",{content:"ok",encoding:"utf-8"});
+  await load();
+}
+async function load(){
+  var r=await call("GET","/contents/content.json?ref="+encodeURIComponent(branch)+"&t="+Date.now());
+  data=JSON.parse(b64text(r.content)); baseSha=r.sha;
+  ["playlist","notices","floors"].forEach(function(k){if(!Array.isArray(data[k]))data[k]=[];});
+  data.welcome=data.welcome||{ko:"",en:""};
+  loadedSrc=data.playlist.map(function(x){return x.src;}).filter(Boolean);
+  files={}; setDirty(false);
+  $("login").hidden=true; $("app").hidden=false; draw(); preview();
+}
+
+/* ---------- 편집 ---------- */
+function setDirty(v){dirty=v;$("pub").disabled=!v||busy;$("state").textContent=v?"게시하지 않은 변경 있음":"";}
+var pt=0;
+function changed(textOnly){setDirty(true);clearTimeout(pt);pt=setTimeout(function(){preview(textOnly);},250);}
+function preview(textOnly,show){
+  if(!ready||!data)return;
+  var c=JSON.parse(JSON.stringify(data));
+  c.playlist.forEach(function(x){if(files[x.src])x._url=files[x.src].url;});
+  $("pv").contentWindow.postMessage({kind:"lobby-preview",content:c,textOnly:textOnly===true,show:show},location.origin);
+}
+addEventListener("message",function(e){if(e.origin===location.origin&&e.source===$("pv").contentWindow&&e.data&&e.data.kind==="lobby-ready"){ready=true;preview();}});
+
+function field(label,obj,key,opt){
+  opt=opt||{}; var i;
+  if(opt.options){i=el("select",{},opt.options.map(function(o){return el("option",{value:o[0],textContent:o[1]});}));}
+  else i=el("input",{type:opt.type||"text"});
+  if(opt.type==="number"){i.min=3;i.max=600;}
+  i.value=obj[key]==null?"":obj[key];
+  if(opt.bare)i.setAttribute("aria-label",label);
+  i.addEventListener(opt.options?"change":"input",function(){obj[key]=opt.type==="number"?Math.min(600,Math.max(3,+i.value||10)):i.value;changed(opt.text);if(opt.then)opt.then();});
+  return opt.bare?i:el("label",{class:"f"},[label,i]);
+}
+function btn(text,fn,cls,dis){return el("button",{type:"button",textContent:text,onclick:fn,class:cls||"",disabled:!!dis});}
+function move(arr,i,n){var x=arr.splice(i,1)[0];arr.splice(i+n,0,x);draw();changed();}
+function drop(arr,i){arr.splice(i,1);draw();changed();}
+function order(arr,i){return [btn("위로",function(){move(arr,i,-1);},"",i===0),btn("아래로",function(){move(arr,i,1);},"",i===arr.length-1)];}
+
+function draw(){
+  var L=$("list"); L.textContent="";
+  data.playlist.forEach(function(x,i){
+    var url=files[x.src]?files[x.src].url:x.src, th;
+    if(x.type==="video")th=el("video",{class:"thumb",src:url+"#t=0.5",muted:true,preload:"metadata"});
+    else if(x.type==="image")th=el("img",{class:"thumb",src:url,alt:""});
+    else th=el("div",{class:"thumb",textContent:"환영 화면"});
+    var g=el("div",{class:"grid"});
+    if(x.type!=="video")g.append(field("보여줄 시간(초)",x,"seconds",{type:"number"}));
+    if(x.type!=="welcome"){
+      g.append(field("위치",x,"area",{options:[["top","상단 영역"],["full","전체 화면"]]}));
+      g.append(field("맞춤",x,"fit",{options:[["cover","꽉 채우기(가장자리 잘림)"],["contain","전체 보이기(여백 생김)"]]}));
+    }
+    g.append(field("시작일",x,"from",{type:"date"}),field("종료일",x,"to",{type:"date"}));
+    var on=el("input",{type:"checkbox",checked:x.on!==false});
+    var row=el("div",{class:"item"+(x.on===false?" off":"")},[th,el("div",{},[
+      x.type==="welcome"?el("b",{textContent:"환영 화면"}):field("이름(관리용)",x,"name",{text:true}),g,
+      el("div",{class:"btns"},[el("label",{class:"c"},[on,"사용"])].concat(order(data.playlist,i),[btn("미리보기",function(){preview(false,i);}),btn("삭제",function(){drop(data.playlist,i);},"del")]))
+    ])]);
+    on.onchange=function(){x.on=on.checked;row.classList.toggle("off",!on.checked);changed();};
+    L.append(row);
+  });
+  if(!data.playlist.length)L.append(el("p",{class:"help",textContent:"등록된 항목이 없어 환영 화면만 나옵니다."}));
+
+  var N=$("notices"); N.textContent="";
+  data.notices.forEach(function(x,i){
+    N.append(el("div",{class:"notice"},[field("문구",x,"text",{text:true}),
+      el("div",{class:"grid"},[field("시작일",x,"from",{type:"date",text:true}),field("종료일",x,"to",{type:"date",text:true})]),
+      el("div",{class:"btns"},order(data.notices,i).concat(btn("삭제",function(){drop(data.notices,i);},"del")))]));
+  });
+  var F=$("floors"); F.textContent="";
+  data.floors.forEach(function(x,i){
+    F.append(el("div",{class:"floor"},[field("층",x,"floor",{bare:true,text:true}),field("회사명",x,"name",{bare:true,text:true}),field("작은 글씨",x,"sub",{bare:true,text:true}),field("추가",x,"extra",{bare:true,text:true}),btn("삭제",function(){drop(data.floors,i);},"del")]));
+  });
+  $("addf").disabled=data.floors.length>=10;
+  var B=$("basic"); B.textContent="";
+  B.append(field("환영 문구(한글)",data.welcome,"ko",{text:true}),field("환영 문구(영문)",data.welcome,"en",{text:true}),field("사이니지 게시 문의",data,"inquiry",{text:true}),
+    field("상단 영역 비율",data,"ratio",{options:[["16x9","16:9 (1080 x 608)"],["4x3","4:3 (1080 x 810)"],["1x1","1:1 (1080 x 1080)"]]}));
+}
+$("addn").onclick=function(){data.notices.push({text:"",from:"",to:""});draw();changed(true);$("notices").lastChild.querySelector("input").focus();};
+$("addf").onclick=function(){data.floors.push({floor:"",name:"",sub:"",extra:""});draw();changed(true);$("floors").lastChild.querySelector("input").focus();};
+$("addw").onclick=function(){data.playlist.push({type:"welcome",name:"환영 화면",on:true,seconds:15});draw();changed();};
+$("add").onclick=function(){$("file").click();};
+
+/* ---------- 파일 추가 ---------- */
+var EXT={"video/mp4":"mp4","video/webm":"webm","image/jpeg":"jpg","image/png":"png","image/webp":"webp"};
+function playable(url,video){return new Promise(function(ok){
+  var e=document.createElement(video?"video":"img"), tm=setTimeout(function(){ok(false);},15000);
+  function end(v){clearTimeout(tm);ok(v);}
+  e.onerror=function(){end(false);}; if(video){e.muted=true;e.preload="auto";e.onloadeddata=function(){end(e.videoWidth>0);};}else e.onload=function(){end(true);};
+  e.src=url;});}
+async function isHevc(f){
+  var s=new TextDecoder("latin1").decode(await f.arrayBuffer());
+  return s.indexOf("hvc1")>=0||s.indexOf("hev1")>=0;
+}
+$("file").onchange=async function(){
+  var picked=[].slice.call(this.files), notes=[], added=false; this.value="";
+  for(var f of picked){
+    var ext=EXT[f.type];
+    if(!ext){notes.push(f.name+": 지원하지 않는 형식입니다. MP4 영상이나 JPG·PNG 이미지로 바꿔 주세요.");continue;}
+    if(f.size>MAX){notes.push(f.name+": "+Math.ceil(f.size/1048576)+"MB입니다. 40MB 이하로 줄여 주세요.");continue;}
+    var video=f.type.indexOf("video")===0, url=URL.createObjectURL(f);
+    if(!await playable(url,video)){notes.push(f.name+": 이 브라우저에서 열리지 않는 파일입니다. H.264 방식 MP4로 변환해 주세요.");URL.revokeObjectURL(url);continue;}
+    if(ext==="mp4"&&await isHevc(f))notes.push(f.name+": HEVC(H.265) 영상이라 로비 TV에서 안 나올 수 있습니다. H.264 MP4를 권장합니다.");
+    var src="media/"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)+"."+ext;
+    files[src]={file:f,url:url,sha:null};
+    data.playlist.push({type:video?"video":"image",src:src,name:f.name.replace(/\.[^.]+$/,""),on:true,seconds:10,area:"top",fit:"cover",from:"",to:""});
+    added=true;
+  }
+  say(notes.join("\n"),notes.length>0);
+  if(added){draw();changed();}
+};
+
+/* ---------- 게시 ---------- */
+$("pub").onclick=async function(){
+  if(busy)return;
+  var bad=data.playlist.concat(data.notices).some(function(x){return x.from&&x.to&&x.from>x.to;});
+  if(bad){say("종료일이 시작일보다 빠른 항목이 있습니다. 날짜를 확인해 주세요.",true);return;}
+  busy=true;$("pub").disabled=true;document.querySelector("main").inert=true;say("");
+  try{
+    var ref=await call("GET","/git/ref/heads/"+branch+"?t="+Date.now()), head=ref.object.sha;
+    var now=await call("GET","/contents/content.json?ref="+head);
+    if(now.sha!==baseSha){var c=Error("다른 PC에서 먼저 게시한 내용이 있어 멈췄습니다. 새로고침해 최신 내용을 불러온 뒤 다시 수정해 주세요.");c.plain=true;throw c;}
+    var used=data.playlist.map(function(x){return x.src;}).filter(Boolean);
+    var todo=used.filter(function(s){return files[s];}), tree=[];
+    for(var i=0;i<todo.length;i++){
+      var f=files[todo[i]];
+      if(!f.sha){
+        $("state").textContent="파일 올리는 중 "+(i+1)+"/"+todo.length;
+        var r=await call("POST","/git/blobs",{content:await fileB64(f.file),encoding:"base64"},function(p){$("bar").style.width=(100*(i+p)/todo.length)+"%";});
+        f.sha=r.sha;
+      }
+      tree.push({path:todo[i],mode:"100644",type:"blob",sha:f.sha});
+    }
+    $("state").textContent="게시하는 중";
+    loadedSrc.filter(function(s){return s.indexOf("media/")===0&&used.indexOf(s)<0;}).filter(function(s,i,a){return a.indexOf(s)===i;}).forEach(function(s){tree.push({path:s,mode:"100644",type:"blob",sha:null});});
+    data.updatedAt=new Date().toISOString();
+    var text=JSON.stringify(data,null,2)+"\n";
+    var blob=await call("POST","/git/blobs",{content:text,encoding:"utf-8"});
+    tree.push({path:"content.json",mode:"100644",type:"blob",sha:blob.sha});
+    var base=await call("GET","/git/commits/"+head);
+    var tr=await call("POST","/git/trees",{base_tree:base.tree.sha,tree:tree});
+    var cm=await call("POST","/git/commits",{message:"관리자 페이지에서 사이니지 내용 수정",tree:tr.sha,parents:[head]});
+    await call("PATCH","/git/refs/heads/"+branch,{sha:cm.sha});
+    baseSha=blob.sha; loadedSrc=used;
+    /* 올린 파일은 배포가 끝날 때까지 PC의 원본으로 미리보기 */
+    setDirty(false);
+    say("게시했습니다. 로비 화면에 반영되는 중이며 보통 1~3분 걸립니다.");
+    confirmLive(data.updatedAt);
+  }catch(e){setDirty(true);say(e.plain?e.message:why(e),true);}
+  finally{busy=false;document.querySelector("main").inert=false;$("bar").style.width=0;$("pub").disabled=!dirty;}
+};
+async function confirmLive(v){
+  for(var n=0;n<60;n++){
+    await new Promise(function(r){setTimeout(r,10000);});
+    if(data.updatedAt!==v)return;
+    try{var j=await (await fetch("content.json?t="+Date.now(),{cache:"no-store"})).json();
+      if(j.updatedAt===v){say("반영됐습니다. 로비 화면은 1분 안에 자동으로 바뀝니다. 새 영상은 내려받는 시간만큼 더 걸릴 수 있습니다.");return;}}catch(e){}
+  }
+  say("게시는 됐지만 10분이 지나도 사이트에 반영되지 않았습니다. GitHub 저장소의 Actions 탭에서 배포 상태를 확인해 주세요.",true);
+}
+addEventListener("beforeunload",function(e){if(dirty||busy){e.preventDefault();e.returnValue="";}});
+
+/* ---------- 로그인 ---------- */
+function store(k){try{if(k)localStorage.setItem(KEY,k);else localStorage.removeItem(KEY);}catch(e){}}
+$("lf").onsubmit=async function(e){
+  e.preventDefault(); var b=this.querySelector("button"), k=$("key").value.trim(); b.disabled=true; $("lerr").textContent="";
+  try{await login(k); store($("keep").checked?k:""); $("key").value="";}
+  catch(x){token="";$("lerr").textContent=why(x);}
+  b.disabled=false;
+};
+$("out").onclick=function(){store("");location.reload();};
+(async function(){
+  var k="";try{k=localStorage.getItem(KEY)||"";}catch(e){}
+  if(k){try{await login(k);return;}catch(x){token="";$("lerr").textContent=why(x);}}
+  $("login").hidden=false;
+})();
+})();
+</script>
+</body>
+</html>

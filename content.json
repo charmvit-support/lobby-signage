@@ -1,0 +1,18 @@
+{
+  "updatedAt": "",
+  "ratio": "4x3",
+  "welcome": { "ko": "참빛빌딩에 방문해 주셔서 감사합니다.", "en": "Thank you for visiting Chamvit Building." },
+  "playlist": [ { "type": "welcome", "name": "환영 화면", "on": true, "seconds": 15 } ],
+  "notices": [ { "text": "2027년 참빛그룹 시무식 및 신년하례식 참빛빌딩 4층 | 2027년 1월 4일 월요일 오전 10시 30분", "from": "", "to": "" } ],
+  "inquiry": "참빛그룹 경영지원실",
+  "floors": [
+    { "floor": "6F", "name": "㈜에이엠피알 · ㈜에이엠스토리 · ㈜헤론헬스정보시스템", "sub": "", "extra": "" },
+    { "floor": "5F", "name": "㈜헤론헬스정보시스템", "sub": "", "extra": "" },
+    { "floor": "4F", "name": "디지솔루션㈜ · ㈜헤론헬스정보시스템", "sub": "", "extra": "" },
+    { "floor": "3F", "name": "참빛그룹", "sub": "경영지원 | 인사조직 |", "extra": "CVC대부" },
+    { "floor": "2F", "name": "참빛그룹", "sub": "회장실 | 부회장실 | 재무 | 여행사업", "extra": "" },
+    { "floor": "1F", "name": "하나은행 · 주차장", "sub": "", "extra": "" },
+    { "floor": "B1", "name": "스포벡휘트니스", "sub": "", "extra": "" },
+    { "floor": "B2", "name": "주차장", "sub": "", "extra": "" }
+  ]
+}
